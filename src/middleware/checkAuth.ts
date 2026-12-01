@@ -22,5 +22,18 @@ export const checkAuth: RequestHandler = (req, res, next) => {
     }
     next(new AppError("Unauthorized", 401));
   }
-
 };
+
+// export const checkAuth: RequestHandler = (req, _res, next) => {
+//   const token = req.cookies.flashcards_token;
+//   try {
+//     req.user = jwt.verify(token, env.JWT_SECRET) as UserDto;
+//     next();
+//   } catch (error) {
+//     if (error instanceof AppError) {
+//       next(error);
+//       return;
+//     }
+//     next(new AppError("Unauthorized", 401));
+//   }
+// };
