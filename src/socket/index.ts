@@ -3,7 +3,8 @@ import type {
   ServerToClientEvents,
   ClientToServerEvents,
 } from "../shared/types.ts";
-
+import jwt from "jsonwebtoken";
+import { env } from "../lib/env.ts";
 type SocketData = {
   userId: number;
 };
@@ -20,9 +21,39 @@ let io: FlashcardsServer;
 export const initializeSocket = (socketServer: FlashcardsServer) => {
   io = socketServer;
 
+  // Authenticate socket using JWT cookie
+  io.use((socket, next) => {
+    try {
+      const cookieHeader = socket.handshake.headers.cookie;
+
+      const tokenCookie = cookieHeader
+        ?.split(";")
+        .find((cookie) => cookie.trim().startsWith("flashcards_token="));
+
+      const token = tokenCookie?.trim().slice("flashcards_token=".length);
+
+      if (!token) {
+        return next(new Error("Unauthorized"));
+      }
+
+      const decoded = jwt.verify(token, env.JWT_SECRET);
+
+      if (typeof decoded === "string" || typeof decoded.userId !== "number") {
+        return next(new Error("Unauthorized"));
+      }
+
+      socket.data.userId = decoded.userId;
+
+      next();
+    } catch {
+      next(new Error("Unauthorized"));
+    }
+  });
+
   io.on("connection", (socket) => {
     console.log("Client connected:", socket.id);
-    // io.sockets.sockets.size
+    console.log(`Socket number: ${io.sockets.sockets.size}`);
+
     // Put all sockets of the same user in one room
     socket.join(`user:${socket.data.userId}`);
 
