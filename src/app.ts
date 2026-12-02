@@ -10,22 +10,13 @@ export function createApp(): Express {
 
   app.use(express.json());
   app.use(cookieParser());
-  // app.use((req, _res, next) => {
-  //   console.log(new Date().toLocaleString(), req.method, req.url);
-  //   next();
-  // });
   app.use((req, _res, next) => {
-    console.log("REQUEST:", req.method, req.originalUrl);
+    console.log(new Date().toLocaleString(), req.method, req.url);
     next();
   });
 
   app.use("/uploads", express.static(path.resolve(process.cwd(), "uploads")));
   app.use(express.static(path.resolve(process.cwd(), "public")));
-
-  // const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
-  //   console.error("Unhandled error:", err);
-  //   res.status(500).json({ error: "Internal server error" });
-  // };
 
   app.use("/api/auth", authRouter);
   app.use("/api/collections", collectionRouter);
